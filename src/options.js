@@ -35,16 +35,20 @@ async function renderStatus() {
     ["bootstrap token", st.bootstrapTokenPresent ? "still stored" : "cleared"],
     ["last error", st.lastError || "—"],
   ];
-  $("statusGrid").innerHTML = rows
-    .map(
-      ([k, v]) =>
-        `<div style="display:flex;gap:10px;margin:3px 0"><span style="min-width:130px;color:var(--muted)">${k}</span><span style="word-break:break-all">${String(
-          v,
-        )
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")}</span></div>`,
-    )
-    .join("");
+  const grid = $("statusGrid");
+  grid.textContent = "";
+  for (const [k, v] of rows) {
+    const row = document.createElement("div");
+    row.className = "status-row";
+    const key = document.createElement("span");
+    key.className = "status-key";
+    key.textContent = k;
+    const val = document.createElement("span");
+    val.className = "status-val";
+    val.textContent = String(v);
+    row.append(key, val);
+    grid.append(row);
+  }
   if (st.paired) {
     markDone("badge1");
     markDone("badge2");
@@ -74,8 +78,8 @@ function renderStep3() {
   if (IS_FIREFOX) {
     $("step3text").textContent =
       "Firefox extensions always send an Origin header, and the gateway only accepts origins listed in gateway.controlUi.allowedOrigins.";
-    $("allowHint").innerHTML =
-      "Add this exact string to <code>gateway.controlUi.allowedOrigins</code> (keep your existing entries), then restart OpenClaw if the connection is still refused.";
+    $("allowHint").textContent =
+      "Add this exact string to gateway.controlUi.allowedOrigins (keep your existing entries), then restart OpenClaw if the connection is still refused.";
   } else {
     $("step3text").textContent =
       "Chrome is exempt: this extension connects as the OpenClaw browser copilot, which the gateway accepts from a canonical chrome-extension:// origin.";
