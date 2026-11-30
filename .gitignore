@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.zip
+*.xpi
+*.crx
+*.pem
+
+# design scratch
+icon-legibility.png
+icon-anim-preview.gif
+icon-wobble-preview.gif
+/tmp/
+
+.DS_Store
+Thumbs.db

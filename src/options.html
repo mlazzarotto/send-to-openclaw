@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Send to OpenClaw — Setup</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fg: #1b1b1f;
+        --muted: #6b6b76;
+        --bg: #fff;
+        --panel: #f6f7f9;
+        --line: #dcdfe4;
+        --accent: #1f6feb;
+        --ok: #1a7f37;
+        --err: #cf222e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fg: #ececf1;
+          --muted: #9a9aa5;
+          --bg: #16171a;
+          --panel: #1d1f23;
+          --line: #33363d;
+          --accent: #4c8dff;
+          --ok: #3fb950;
+          --err: #f85149;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 56px;
+        font: 14px/1.55 system-ui, -apple-system, Segoe UI, sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      main { max-width: 620px; margin: 0 auto; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .mark {
+        position: relative; width: 30px; height: 30px; flex: 0 0 auto;
+        border-radius: 22%; overflow: hidden;
+        background: url("icons/mark-bg.png") center / 100% 100% no-repeat;
+      }
+      .mark img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        transform-origin: 44% 97%;
+        animation: wobble 2.6s ease-in-out infinite;
+      }
+      @keyframes wobble { 0%,100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+      @media (prefers-reduced-motion: reduce) { .mark img { animation: none; } }
+      .sub { color: var(--muted); margin: 0 0 24px; }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        background: var(--panel);
+      }
+      .step h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .badge.done { background: var(--ok); }
+      label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 13px; }
+      input[type="text"], input[type="password"] {
+        width: 100%; padding: 8px 10px; font: inherit;
+        border: 1px solid var(--line); border-radius: 7px;
+        background: var(--bg); color: inherit;
+      }
+      .row { display: flex; gap: 8px; align-items: center; }
+      .row > input { flex: 1; }
+      .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .hint code, .mono { background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+      button {
+        font: inherit; font-weight: 600; cursor: pointer;
+        padding: 8px 14px; border-radius: 7px;
+        border: 1px solid var(--line); background: var(--bg); color: inherit;
+      }
+      button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+      button:disabled { opacity: .5; cursor: default; }
+      .status { margin-top: 10px; font-size: 13px; min-height: 20px; }
+      .status.ok { color: var(--ok); }
+      .status.err { color: var(--err); }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+      .dot.ok { background: var(--ok); }
+      .dot.err { background: var(--err); }
+      details { margin-top: 18px; }
+      summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+      .mono-block {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px; background: var(--bg); border: 1px solid var(--line);
+        border-radius: 7px; padding: 8px 10px; margin-top: 6px;
+        overflow-x: auto;
+      }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="brand">
+        <span>Send to OpenClaw</span>
+        <span class="mark" aria-hidden="true"><img src="icons/mark-subject.png" alt="" /></span>
+      </h1>
+      <p class="sub">Send the page you are on — or just the text you selected — to your OpenClaw gateway. One click opens a new chat and starts working on it.</p>
+
+      <section class="step" id="step1">
+        <h2><span class="badge" id="badge1">1</span> Connect to your gateway</h2>
+        <label for="gatewayUrl">Gateway URL</label>
+        <div class="row">
+          <input id="gatewayUrl" type="text" placeholder="https://claw.example.com" autocomplete="off" spellcheck="false" />
+          <button id="test">Test</button>
+        </div>
+        <div class="hint">The address you use to open the OpenClaw Control UI. <code>https://</code> becomes <code>wss://</code> automatically.</div>
+        <div id="testStatus" class="status"></div>
+      </section>
+
+      <section class="step" id="step2">
+        <h2><span class="badge" id="badge2">2</span> Authorize this browser</h2>
+        <label for="token">Gateway token</label>
+        <input id="token" type="password" placeholder="Paste once — it is deleted after pairing" autocomplete="off" />
+        <div class="hint">
+          Used once to obtain a device token limited to <code>operator.write</code>. It is removed from storage right after pairing;
+          only the device token stays.
+        </div>
+        <div class="row" style="margin-top: 12px">
+          <button id="connect" class="primary">Save and connect</button>
+          <button id="forget" class="hidden">Forget pairing</button>
+        </div>
+        <div id="connectStatus" class="status"></div>
+        <details id="pairHelp" class="hidden">
+          <summary>Approval required — what do I do?</summary>
+          <div class="hint">Your gateway is asking for manual approval. Run this on the machine hosting OpenClaw, then press <b>Save and connect</b> again.</div>
+          <div class="mono-block" id="approveCmd">openclaw devices approve &lt;request-id&gt;</div>
+          <div class="hint"><button id="copyCmd" style="margin-top:8px;padding:4px 10px;font-weight:500">Copy command</button></div>
+        </details>
+      </section>
+
+      <section class="step" id="step3">
+        <h2><span class="badge" id="badge3">3</span> Allow this extension's origin <span class="hint" id="step3tag" style="font-weight:400"></span></h2>
+        <div class="hint" id="step3text"></div>
+        <div class="row" style="margin-top: 10px">
+          <input id="origin" type="text" readonly />
+          <button id="copyOrigin">Copy</button>
+        </div>
+        <div id="allowHint" class="hint"></div>
+      </section>
+
+      <details>
+        <summary>Advanced</summary>
+        <label for="agentId">Agent id</label>
+        <input id="agentId" type="text" placeholder="main" autocomplete="off" spellcheck="false" />
+        <label for="scopes">Scopes</label>
+        <input id="scopes" type="text" placeholder="operator.write" autocomplete="off" spellcheck="false" />
+        <div class="hint">Comma separated. <code>operator.write</code> is the minimum that can create a chat with a device token.</div>
+        <div id="advStatus" class="status"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0" />
+        <label>Reset</label>
+        <div class="hint">Deletes the saved settings, the device token and this browser's device keypair. The next connect starts from scratch.</div>
+        <button id="reset" style="margin-top:8px">Reset extension data</button>
+      </details>
+
+      <footer style="margin-top:22px;font-size:12px;color:var(--muted)">
+        <a id="repo" href="#" target="_blank" rel="noreferrer" style="color:inherit" hidden>Source on GitHub</a>
+      </footer>
+
+      <section class="step" id="statusCard">
+        <h2>Status</h2>
+        <div id="statusGrid" class="hint" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace"></div>
+        <button id="refresh" style="margin-top:10px">Refresh</button>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

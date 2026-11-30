@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <strong>Send to OpenClaw</strong>
+        <span class="mark" aria-hidden="true"><img src="icons/mark-subject.png" alt="" /></span>
+      </div>
+      <button id="opts" title="Settings">⚙</button>
+    </header>
+    <div id="page" class="muted">…</div>
+    <label class="row"><input id="sel" type="checkbox" /> selection only</label>
+    <textarea id="prompt" rows="3" placeholder="What should OpenClaw do? (e.g. summarize this video)"></textarea>
+    <div class="row">
+      <select id="mode">
+        <option value="new">new chat</option>
+      </select>
+      <button id="send" class="primary">Send</button>
+    </div>
+    <div id="status" class="status"></div>
+    <div id="setup" class="pair" hidden>
+      <div>Finish setup first: gateway URL and pairing.</div>
+      <button id="openSetup" class="small">Open settings</button>
+      <button id="recheck" class="small">Re-check</button>
+    </div>
+    <div id="pair" class="pair" hidden>
+      <div>Approval required:</div>
+      <code id="reqid"></code>
+      <button id="copy" class="small">copy</button>
+      <div class="muted">then <code>openclaw devices approve &lt;id&gt;</code></div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

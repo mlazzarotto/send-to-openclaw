@@ -1,0 +1,39 @@
+{
+  "name": "send-to-openclaw",
+  "version": "0.1.0",
+  "description": "Send the current page or selection to OpenClaw and start a new chat with your prompt.",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "smoke": "node test/smoke.mjs",
+    "steady": "node test/steady.mjs"
+  },
+  "keywords": [
+    "openclaw",
+    "browser-extension",
+    "firefox",
+    "chrome",
+    "webextension",
+    "ai",
+    "llm"
+  ],
+  "type": "module",
+  "dependencies": {
+    "@openclaw/gateway-client": "^2026.8.1",
+    "@openclaw/gateway-protocol": "^2026.8.1",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mlazzarotto/send-to-openclaw.git"
+  },
+  "homepage": "https://github.com/mlazzarotto/send-to-openclaw#readme",
+  "bugs": {
+    "url": "https://github.com/mlazzarotto/send-to-openclaw/issues"
+  }
+}
