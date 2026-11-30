@@ -5,8 +5,11 @@
   "main": "index.js",
   "scripts": {
     "build": "node build.mjs",
+    "package": "node build.mjs && node scripts/package.mjs",
+    "commit": "cz",
     "smoke": "node test/smoke.mjs",
-    "steady": "node test/steady.mjs"
+    "steady": "node test/steady.mjs",
+    "prepare": "husky"
   },
   "keywords": [
     "openclaw",
@@ -20,8 +23,7 @@
   "type": "module",
   "dependencies": {
     "@openclaw/gateway-client": "^2026.8.1",
-    "@openclaw/gateway-protocol": "^2026.8.1",
-    "esbuild": "^0.28.2"
+    "@openclaw/gateway-protocol": "^2026.8.1"
   },
   "private": true,
   "license": "MIT",
@@ -35,5 +37,18 @@
   "homepage": "https://github.com/mlazzarotto/send-to-openclaw#readme",
   "bugs": {
     "url": "https://github.com/mlazzarotto/send-to-openclaw/issues"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "commitizen": "^4.3.2",
+    "cz-conventional-changelog": "^3.3.0",
+    "husky": "^9.1.7",
+    "esbuild": "^0.28.2"
+  },
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-conventional-changelog"
+    }
   }
 }

@@ -130,6 +130,28 @@ build.mjs                esbuild bundle + manifest + asset copy
 test/                    Node harnesses against a real gateway
 ```
 
+## Packaging
+
+```bash
+npm run package     # build + dist/send-to-openclaw-firefox-<version>.xpi
+                    #       + dist/send-to-openclaw-chrome-<version>.zip
+```
+
+The `.xpi` is the file to upload to addons.mozilla.org; the `.zip` is the Chrome Web
+Store upload. Both have `manifest.json` at the archive root. The version comes from
+`package.json` and is written into both manifests at build time.
+
+## Releasing
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/); `npm run
+commit` gives an interactive prompt, and a `commit-msg` hook rejects non-conforming
+messages.
+
+[release-please](https://github.com/googleapis/release-please) opens a release PR with
+the changelog and the version bump. Merging it tags `v<version>`, and the `release`
+workflow builds the extension and attaches the `.xpi` and `.zip` to the GitHub
+release.
+
 ## Contributing
 
 Issues and pull requests are welcome. Run `node build.mjs` before opening a PR, and

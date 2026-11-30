@@ -2,6 +2,8 @@ import { build } from "esbuild";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
+const pkg = JSON.parse(await readFile("package.json", "utf8"));
+
 const OUT = "dist";
 
 const targets = [
@@ -30,6 +32,8 @@ for (const t of targets) {
   }
 
   const manifest = JSON.parse(await readFile(`src/manifest.${t.name}.json`, "utf8"));
+  // single source of truth for the version: package.json
+  manifest.version = pkg.version;
   await writeFile(`${dir}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
 
   await mkdir(`${dir}/icons`, { recursive: true });

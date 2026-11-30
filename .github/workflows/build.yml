@@ -8,23 +8,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: node build.mjs
+      - run: npm run package
       - name: Check outputs
         run: |
           test -f dist/chrome/manifest.json
           test -f dist/firefox/manifest.json
           test -f dist/firefox/background.js
+          test -f "dist/send-to-openclaw-firefox-$(node -p "require('./package.json').version").xpi"
       - uses: actions/upload-artifact@v4
         with:
-          name: extension-dist
-          path: dist/
+          name: send-to-openclaw
+          path: |
+            dist/send-to-openclaw-*.xpi
+            dist/send-to-openclaw-*.zip
