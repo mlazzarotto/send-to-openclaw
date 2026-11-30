@@ -5,6 +5,7 @@
 <h1 align="center">Send to OpenClaw</h1>
 
 <p align="center">
+  <a href="https://github.com/mlazzarotto/send-to-openclaw/actions/workflows/build.yml"><img src="https://github.com/mlazzarotto/send-to-openclaw/actions/workflows/build.yml/badge.svg" alt="build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="src/manifest.chrome.json"><img src="https://img.shields.io/badge/manifest-v3-brightgreen.svg" alt="Manifest V3"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-informational.svg" alt="Node >= 22">
