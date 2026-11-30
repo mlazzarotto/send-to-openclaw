@@ -28,3 +28,19 @@ jobs:
           path: |
             dist/send-to-openclaw-*.xpi
             dist/send-to-openclaw-*.zip
+
+  prune-artifacts:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep only the 10 newest artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/actions/artifacts?per_page=100"             --jq '[.artifacts[] | {id, created_at}] | sort_by(.created_at) | reverse | .[10:] | .[].id'           | while read -r id; do
+              [ -n "$id" ] && gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted $id"
+            done
