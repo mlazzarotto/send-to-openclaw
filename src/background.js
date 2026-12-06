@@ -334,12 +334,12 @@ function composeMessage({ prompt, page }) {
   if (prompt) lines.push(prompt.trim());
   lines.push("");
   lines.push("---");
-  lines.push(`Da: ${page.title || "(senza titolo)"}`);
+  lines.push(`From: ${page.title || "(untitled)"}`);
   lines.push(page.url);
   const body = page.selection || page.content;
   if (body) {
     lines.push("");
-    lines.push(page.selection ? "Testo selezionato:" : "Testo della pagina:");
+    lines.push(page.selection ? "Selected text:" : "Page text:");
     lines.push(body);
   }
   return lines.join("\n");
@@ -351,7 +351,7 @@ async function send({ prompt, selectionOnly, tabId }) {
   const cfg = await getConfig();
   const tabs = await ext.tabs.query({ active: true, currentWindow: true });
   const tab = tabId ? await ext.tabs.get(tabId) : tabs[0];
-  if (!tab) throw new Error("nessuna tab attiva");
+  if (!tab) throw new Error("no active tab");
 
   const page = await readTab(tab, selectionOnly);
   const message = composeMessage({ prompt, page });
