@@ -9,6 +9,8 @@ dist/
 icon-legibility.png
 icon-anim-preview.gif
 icon-wobble-preview.gif
+*-variants.png
+*-options.png
 /tmp/
 
 .DS_Store

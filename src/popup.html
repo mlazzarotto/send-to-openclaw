@@ -5,34 +5,47 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
+    <header class="top">
       <div class="brand">
         <strong>Send to OpenClaw</strong>
         <span class="mark" aria-hidden="true"><img src="icons/mark-subject.png" alt="" /></span>
       </div>
-      <button id="opts" title="Settings">⚙</button>
+      <button id="opts" class="icon-button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm7.4-2.6.1-1.9-2.1-.5a5.6 5.6 0 0 0-.6-1.5l1.1-1.8-1.4-1.4-1.8 1.1a5.6 5.6 0 0 0-1.5-.6L12.7 4h-2l-.5 2.1a5.6 5.6 0 0 0-1.5.6L6.9 5.6 5.5 7l1.1 1.8a5.6 5.6 0 0 0-.6 1.5l-2.1.5v2l2.1.5c.1.5.3 1 .6 1.5l-1.1 1.8 1.4 1.4 1.8-1.1c.5.3 1 .5 1.5.6l.5 2.1h2l.5-2.1c.5-.1 1-.3 1.5-.6l1.8 1.1 1.4-1.4-1.1-1.8c.3-.5.5-1 .6-1.5l2.1-.5Z" />
+        </svg>
+      </button>
     </header>
-    <div id="page" class="muted">…</div>
-    <label class="row"><input id="sel" type="checkbox" /> selection only</label>
-    <textarea id="prompt" rows="3" placeholder="What should OpenClaw do? (e.g. summarize this video)"></textarea>
-    <div class="row">
-      <select id="mode">
-        <option value="new">new chat</option>
-      </select>
-      <button id="send" class="primary">Send</button>
+
+    <div id="page" class="page-line">…</div>
+
+    <textarea id="prompt" rows="3" placeholder="What should OpenClaw do?"></textarea>
+
+    <div id="chips" class="chips"></div>
+    <div id="chipNote" class="chip-note" hidden></div>
+
+    <div class="actions">
+      <span id="status" class="status"></span>
+      <button id="send" class="filled-button">Send</button>
     </div>
-    <div id="status" class="status"></div>
-    <div id="setup" class="pair" hidden>
+
+    <div id="setup" class="panel" hidden>
       <div>Finish setup first: gateway URL and pairing.</div>
-      <button id="openSetup" class="small">Open settings</button>
-      <button id="recheck" class="small">Re-check</button>
+      <div class="panel-actions">
+        <button id="openSetup" class="text-button">Settings</button>
+        <button id="recheck" class="text-button">Re-check</button>
+      </div>
     </div>
-    <div id="pair" class="pair" hidden>
+
+    <div id="pair" class="panel" hidden>
       <div>Approval required:</div>
       <code id="reqid"></code>
-      <button id="copy" class="small">copy</button>
-      <div class="muted">then <code>openclaw devices approve &lt;id&gt;</code></div>
+      <div class="panel-actions">
+        <button id="copy" class="text-button">Copy</button>
+      </div>
+      <div class="chip-note">then <code>openclaw devices approve &lt;id&gt;</code></div>
     </div>
+
     <script src="popup.js"></script>
   </body>
 </html>
