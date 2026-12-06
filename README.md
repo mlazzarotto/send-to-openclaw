@@ -45,8 +45,10 @@ Selected text:      (or "Page text:")
 <content>
 ```
 
-The selection wins over extracted text (max 60,000 characters); without a selection
-the extension uses `article` / `main` / `body`, up to 20,000 characters.
+Default payload: prompt, page URL and title, plus **the selected text if there is
+one** (max 60,000 characters). The page's readable text (`article` → `main` → `body`,
+max 20,000 characters) is **opt-in**: a checkbox in the popup, remembered per site, or
+the "Send page text to OpenClaw" context-menu item.
 
 ## Build
 

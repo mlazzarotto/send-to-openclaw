@@ -301,6 +301,30 @@ async function ensureConnected({ onEvent } = {}) {
   return live;
 }
 
+// ------------------------------------------------------- per-site preference
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+async function getSitePref(host) {
+  if (!host) return { includePageText: false };
+  const { sites = {} } = await ext.storage.local.get("sites");
+  return { includePageText: Boolean(sites[host]?.includePageText) };
+}
+
+async function setSitePref(host, includePageText) {
+  if (!host) return { includePageText: false };
+  const { sites = {} } = await ext.storage.local.get("sites");
+  sites[host] = { ...(sites[host] || {}), includePageText: Boolean(includePageText) };
+  await ext.storage.local.set({ sites });
+  return { includePageText: Boolean(includePageText) };
+}
+
 // ------------------------------------------------------------------ extract
 
 // Runs in the page (activeTab + scripting). Selection wins over page text.
@@ -347,24 +371,37 @@ function composeMessage({ prompt, page }) {
 
 // -------------------------------------------------------------------- send
 
-async function send({ prompt, selectionOnly, tabId }) {
+async function send({ prompt, includePageText = false, ignoreSelection = false, tabId }) {
   const cfg = await getConfig();
   const tabs = await ext.tabs.query({ active: true, currentWindow: true });
   const tab = tabId ? await ext.tabs.get(tabId) : tabs[0];
   if (!tab) throw new Error("no active tab");
 
-  const page = await readTab(tab, selectionOnly);
+  const page = await readTab(tab, false);
+  if (ignoreSelection) page.selection = "";
+  if (!includePageText) page.content = "";
   const message = composeMessage({ prompt, page });
 
   const { client } = await ensureConnected();
+  const key = `browser-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   const created = await client.request("sessions.create", {
     agentId: cfg.agentId,
-    key: `browser-${new Date().toISOString().replace(/[:.]/g, "-")}`,
+    key,
     idempotencyKey: crypto.randomUUID(),
     message,
   });
 
-  return { sessionKey: created?.sessionKey || created?.key || null, title: page.title };
+  const sessionKey = created?.sessionKey || created?.key || `agent:${cfg.agentId}:${key}`;
+  const prefix = `agent:${cfg.agentId}:`;
+  const rest = sessionKey.startsWith(prefix) ? sessionKey.slice(prefix.length) : key;
+  let base = cfg.gatewayUrl.replace(/\/+$/, "");
+  if (base.startsWith("ws://")) base = "http://" + base.slice(5);
+  else if (base.startsWith("wss://")) base = "https://" + base.slice(6);
+  const openUrl = base
+    ? `${base}/chat/${encodeURIComponent(cfg.agentId)}/~key/${encodeURIComponent(rest)}`
+    : "";
+
+  return { sessionKey, openUrl, title: page.title };
 }
 
 // ------------------------------------------------------------------- router
@@ -486,6 +523,15 @@ async function handleMessage(msg) {
       });
       return { ok: true };
     }
+    if (msg?.type === "page:info") {
+      const tabs = await ext.tabs.query({ active: true, currentWindow: true });
+      const tab = msg.tabId ? await ext.tabs.get(msg.tabId) : tabs[0];
+      if (!tab) return { ok: false, error: "no active tab" };
+      const page = await readTab(tab, false);
+      return { ok: true, selectionLength: page.selection.length, pageTextLength: page.content.length };
+    }
+    if (msg?.type === "site:get") return { ok: true, ...(await getSitePref(String(msg.host || ""))) };
+    if (msg?.type === "site:set") return { ok: true, ...(await setSitePref(String(msg.host || ""), msg.includePageText)) };
     if (msg?.type === "send") return { ok: true, ...(await send(msg)) };
     return { ok: false, error: `unknown message ${msg?.type}` };
   } catch (err) {
@@ -509,13 +555,22 @@ if (IS_FIREFOX) {
 // context menu: send current page / selection with no prompt
 ext.runtime.onInstalled?.addListener(() => {
   ext.contextMenus.removeAll(() => {
-    ext.contextMenus.create({ id: "send-page", title: "Invia a OpenClaw", contexts: ["page", "selection"] });
+    ext.contextMenus.create({ id: "send", title: "Send to OpenClaw", contexts: ["page", "selection", "link"] });
+    ext.contextMenus.create({
+      id: "send-page-text",
+      title: "Send page text to OpenClaw",
+      contexts: ["page"],
+    });
   });
 });
 
 ext.contextMenus?.onClicked.addListener(async (info, tab) => {
   try {
-    await send({ prompt: "", selectionOnly: info.menuItemId === "send-page" && Boolean(info.selectionText), tabId: tab?.id });
+    await send({
+      prompt: "",
+      includePageText: info.menuItemId === "send-page-text",
+      tabId: tab?.id,
+    });
   } catch {
     /* surfaced in popup on next open */
   }

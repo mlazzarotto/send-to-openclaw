@@ -67,7 +67,9 @@ const DebugWS = class extends WSNode {
 };
 globalThis.WebSocket = DebugWS;
 
-const mode = process.argv[2] || "right";
+const mode = process.argv[2] || "right";        // wrong | right
+const payloadMode = process.argv[3] || "selection"; // selection | none
+const includePageText = process.argv[4] === "text";
 
 const mem = new Map();
 const storage = {
@@ -100,7 +102,12 @@ globalThis.browser = {
   tabs: { query: async () => [{ id: 1, url: "https://example.com/article", title: "Example" }], get: async () => ({ id: 1, url: "https://example.com/article", title: "Example" }) },
   contextMenus: { removeAll: (cb) => cb?.(), create: () => {}, onClicked: { addListener: () => {} } },
   commands: { onCommand: { addListener: () => {} } },
-  scripting: { executeScript: async () => [{ result: { selection: "testo selezionato", content: "" } }] },
+  scripting: {
+    executeScript: async () =>
+      payloadMode === "selection"
+        ? [{ result: { selection: "SELECTED-TEXT-MARKER", content: "" } }]
+        : [{ result: { selection: "", content: "PAGE-TEXT-MARKER body" } }],
+  },
   action: {},
 };
 
@@ -122,8 +129,14 @@ const st = await call({ type: "status" });
 console.log("status:", JSON.stringify(st));
 
 if (pair.ok) {
-  const res = await call({ type: "send", prompt: "rispondi solo: ok", selectionOnly: true, tabId: 1 });
-  console.log("send:", JSON.stringify(res).slice(0, 220));
+  const res = await call({
+    type: "send",
+    prompt: "PROMPT-MARKER",
+    includePageText,
+    ignoreSelection: false,
+    tabId: 1,
+  });
+  console.log("send:", JSON.stringify(res).slice(0, 300));
 }
 
 process.exit(0);
