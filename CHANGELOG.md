@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/mlazzarotto/send-to-openclaw/compare/v0.2.2...v0.3.0) (2026-12-06)
+
+
+### Features
+
+* **ui:** Material popup with payload chips ([9544759](https://github.com/mlazzarotto/send-to-openclaw/commit/954475907d92103c9d8766d8c1b62ed79e4c72b5))
+* **ui:** material-style popup with payload chips ([aadc6e8](https://github.com/mlazzarotto/send-to-openclaw/commit/aadc6e82573fca2ab099be4ce182c729ad857961))
+
 ## [0.2.2](https://github.com/mlazzarotto/send-to-openclaw/compare/v0.2.1...v0.2.2) (2026-12-06)
 
 
