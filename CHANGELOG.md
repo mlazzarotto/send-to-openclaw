@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/mlazzarotto/send-to-openclaw/compare/v0.2.1...v0.2.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* English labels in the payload sent to OpenClaw ([b578bae](https://github.com/mlazzarotto/send-to-openclaw/commit/b578bae638980442a7d01a2c08552511fb7025dd))
+* use English labels in the message sent to OpenClaw ([5660665](https://github.com/mlazzarotto/send-to-openclaw/commit/56606653fd9207181f70220b688287a06215cd04))
+
 ## [0.2.1](https://github.com/mlazzarotto/send-to-openclaw/compare/v0.2.0...v0.2.1) (2026-11-30)
 
 
